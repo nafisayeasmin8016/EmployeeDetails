@@ -1,0 +1,92 @@
+﻿@{
+    ViewData["Title"] = "Address Demo";
+}
+
+<h2>Address Demo</h2>
+
+<div>
+    <label>Country:</label>
+    <select id="countrySelect">
+        <option value="">Select Country</option>
+    </select>
+</div>
+
+<div>
+    <label>State:</label>
+    <select id="stateSelect">
+        <option value="">Select State</option>
+    </select>
+</div>
+
+<div>
+    <label>City:</label>
+    <select id="citySelect">
+        <option value="">Select City</option>
+    </select>
+</div>
+
+<hr />
+
+<h4>Selected IDs:</h4>
+<p id="selectedValues"></p>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+
+        // Load countries on page load
+        $.getJSON('/Address/GetCountries', function (data) {
+        data.data.forEach(c => {
+        $('#countrySelect').append(`<option value="${c.countryId}">${c.countryName}</option>`);
+        });
+        });
+
+        // When country changes, load states
+        $('#countrySelect').on('change', function () {
+        var countryId = $(this).val();
+        $('#stateSelect').html('<option value="">Select State</option>');
+        $('#citySelect').html('<option value="">Select City</option>');
+
+        if (countryId) {
+        $.getJSON(`/Address/GetStates?country_id=${countryId}`, function (data) {
+        data.data.forEach(s => {
+        $('#stateSelect').append(`<option value="${s.stateId}">${s.stateName}</option>`);
+        });
+        });
+        }
+
+        updateSelected();
+        });
+
+        // When state changes, load cities
+        $('#stateSelect').on('change', function () {
+        var stateId = $(this).val();
+        var countryId = $('#countrySelect').val();
+        $('#citySelect').html('<option value="">Select City</option>');
+
+        if (stateId && countryId) {
+        $.getJSON(`/Address/GetCities?state_id=${stateId}&country_id=${countryId}`, function (data) {
+        data.data.forEach(c => {
+        $('#citySelect').append(`<option value="${c.cityId}">${c.cityName}</option>`);
+        });
+        });
+        }
+
+        updateSelected();
+        });
+
+        // City selection
+        $('#citySelect').on('change', updateSelected);
+
+        function updateSelected() {
+        var country = $('#countrySelect option:selected').text();
+        var state = $('#stateSelect option:selected').text();
+        var city = $('#citySelect option:selected').text();
+
+        $('#selectedValues').text(`Country: ${country}, State: ${state}, City: ${city}`);
+        }
+
+        });
+    </script>
+}

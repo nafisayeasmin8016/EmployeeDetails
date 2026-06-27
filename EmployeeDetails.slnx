@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="EmployeeDetails/EmployeeDetails.csproj" />
+  <Project Path="EncryptionDecryption/EncryptionDecryption.csproj" Id="830b735b-8ed3-4a94-bfac-25ecf17e0549" />
+</Solution>
